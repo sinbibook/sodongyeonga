@@ -35,6 +35,35 @@
     if (window.__tplReveal) window.__tplReveal(); // 매핑 완료 → 화면 노출(페이드인)
   };
 
+  // 이용안내에서 채널 전용 블록 걷어내기
+  //
+  // 어드민은 블록정보 탭의 켜진 블록을 `[블록명]\n내용` 으로 이어 붙여 `property.usageGuide` 를 만든다.
+  // 2026-12-04 에 생긴 Trip 채널 문구 블록 4개(info_intro 소개 · info_resv 예약안내 ·
+  // info_traffic 교통정보 · info_etc_airbnb 시설안내(에어비앤비))도 어드민이 채널 전용으로
+  // 빼지 않아 이용안내 뒤에 붙는다. 내용이 앞 블록(입퇴실 · 인원추가 · 바베큐 · 애견)을
+  // 통째로 되풀이해서 홈페이지 이용안내가 두세 번 중복으로 보였다(2026-12-07 강릉 수와래).
+  // ⚠️ 블록 머리(`[블록명]`)는 첫 줄이거나 빈 줄 바로 다음 줄이다 — 블록 안 소제목
+  //    (`[주변관광지]` 처럼 머리 바로 아래 붙은 줄)은 머리로 보지 않는다.
+  // ⚠️ 다 걷어내 비면 '' 를 돌려줘 호출부 firstText 가 다음 폴백으로 넘어가게 한다.
+  var CHANNEL_BLOCK_TITLES = ['소개', '예약안내', '교통정보', '시설안내(에어비앤비)'];
+  BaseDataMapper.prototype.stripChannelBlocks = function (value) {
+    if (value === null || value === undefined) return value;
+    var lines = String(value).replace(/\r\n?/g, '\n').split('\n');
+    var out = [];
+    var skipping = false;
+    for (var i = 0; i < lines.length; i++) {
+      var m = /^\[(.+)\]$/.exec(lines[i].trim());
+      if (m && (i === 0 || lines[i - 1].trim() === '')) {
+        skipping = CHANNEL_BLOCK_TITLES.indexOf(m[1].trim()) !== -1;
+      }
+      if (!skipping) out.push(lines[i]);
+    }
+    return out
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  };
+
   // ── 데이터 접근 헬퍼 ──────────────────────────────────────
   BaseDataMapper.prototype.getProperty = function () {
     return (this.data && this.data.property) || {};
@@ -216,6 +245,23 @@
   BaseDataMapper.prototype.getRoomMenuLink = function (item, paramName) {
     var roomtype = this.getRoomMenuRoomtype(item);
     return 'room.html?' + (paramName || 'room_id') + '=' + encodeURIComponent(roomtype && roomtype.id);
+  };
+  // 객실 미리보기(layout-map) 사용 여부 — layout-map-mapper 가 404 로 보내는 기준과 같아야 한다.
+  // 섹션이 없거나 enabled=false 면 그 페이지는 열리지 않는다.
+  BaseDataMapper.prototype.isLayoutMapEnabled = function () {
+    var pages = this.getPages();
+    var section = pages.layoutMap && pages.layoutMap.sections && pages.layoutMap.sections[0];
+    return !!section && section.enabled !== false;
+  };
+  // 대메뉴 ROOMS 가 갈 곳.
+  //   미리보기 켜짐 → layout-map.html (객실 배치도)
+  //   미리보기 꺼짐 → 첫 번째 객실 상세 (헤더 ROOMS 서브메뉴의 첫 객실 항목 — mapRoomMenu 와 같은 목록)
+  // 객실이 하나도 없으면 갈 곳이 없으므로 null — 호출부가 원래 href 를 둔다.
+  BaseDataMapper.prototype.getRoomsEntryLink = function () {
+    if (this.isLayoutMapEnabled()) return 'layout-map.html';
+    var roomtypes = this.getRoomtypes().filter(function (rt) { return rt.name && rt.name.trim(); });
+    var first = this.getRoomMenuItems(roomtypes, function (rt) { return (rt && rt.name) || ''; })[0];
+    return first ? this.getRoomMenuLink(first) : null;
   };
   BaseDataMapper.prototype.isRoomMenuItemActive = function (item, currentId) {
     if (!item || !currentId) return false;
