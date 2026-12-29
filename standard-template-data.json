@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "version": "1.71.0",
-    "generatedAt": "2026-12-29T07:35:49.509019315Z",
+    "version": "1.72.0",
+    "generatedAt": "2026-12-29T08:02:36.873301480Z",
     "templateType": "trip_f",
     "propertyId": "bfd08451-1969-4eeb-8d42-978ec6a514b9",
     "homepageId": "01a0ead1-1666-7f9c-88dd-1ad6c50bc177"
@@ -398,8 +398,8 @@
       {
         "thumbnail": [
           {
-            "id": "01a1d3eb-df7d-7f4c-b5a1-32c29aaacaf1",
-            "url": "https://bookingplay-media.s3.amazonaws.com/item_images/2026/11/13/jy9SJ5lAL0MP.jpg",
+            "id": "01a2c0ba-f625-7160-9cc1-c564d13c36ee",
+            "url": "https://bookingplay-media.s3.amazonaws.com/item_images/2026/12/29/IWgnZRy5oQ39.jpg",
             "sortOrder": 1,
             "description": "",
             "isSelected": true,
@@ -1613,8 +1613,8 @@
                     "blockId": null
                   },
                   {
-                    "id": "01a13d71-7976-7e42-89a6-ee8b7156518d",
-                    "url": "https://jlnjajtcnyqupfaqjerz.supabase.co/storage/v1/object/public/app-images/homepage/01a0ead1-1666-7f9c-88dd-1ad6c50bc177/index_hero/1792032208976-d74pi3z3ym.jpg",
+                    "id": "01a2c0d2-8826-7fd4-9abf-a391f3248bcb",
+                    "url": "https://jlnjajtcnyqupfaqjerz.supabase.co/storage/v1/object/public/app-images/homepage/01a0ead1-1666-7f9c-88dd-1ad6c50bc177/index_hero/1798531352170-vzej65mm5f.jpg",
                     "sortOrder": 1,
                     "description": "",
                     "isSelected": true,
